@@ -25,7 +25,7 @@ MATRIX_USER="${LINE_BRIDGE_MATRIX_USER:-$(id -un | tr '[:upper:]' '[:lower:]' | 
 SYNAPSE_VERSION="1.160.0"
 BRIDGE_REPO="https://github.com/beeper/line.git"
 # Reviewed upstream commit. Bump only after reading the diff: git -C ../matrix-line log -p <old>..<new>
-BRIDGE_COMMIT="9316913b1156165fa9c80f705ac8326c46fce4ef"
+BRIDGE_COMMIT="e5cefb281f15f0c91fa9866dcb7440b7523f7cd1"
 PY_DEPS=("mcp==2.2.0" "httpx==0.28.1" "PyYAML==6.0.3")
 
 LAUNCHD_PREFIX="${LINE_BRIDGE_LAUNCHD_PREFIX:-local.line-bridge}"
