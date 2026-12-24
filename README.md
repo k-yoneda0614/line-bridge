@@ -57,6 +57,22 @@ line-bridge is the glue around two existing open-source projects: the [beeper/li
    ~/.local/share/line-bridge/venv/bin/python scripts/verify.py
    ```
 
+## Using the bridge from another Mac
+
+When the bridge runs on one Mac and Claude Code on another, register `mcp/line_lazy.py` on the second Mac. It starts `line_mcp.py` on the first one over ssh, but only while a LINE tool is in use:
+
+```bash
+claude mcp add line -s user -- python3.12 "$PWD/mcp/line_lazy.py" \
+  ssh -T -o BatchMode=yes -o ConnectTimeout=15 BRIDGE_HOST /path/to/venv/bin/python /path/to/line-bridge/mcp/line_mcp.py
+```
+
+- **No connection until a tool is called.** The tool list comes from `mcp/line_tools.json`, so any number of open chats costs no ssh session. A connection closes 30 seconds after its last call (`--idle`).
+- **Errors instead of hanging.** Connecting is limited to 30 seconds (`--connect-timeout`) and one call to 180 seconds (`--call-timeout`). The error includes what ssh reported.
+- **A call is never repeated.** If the connection breaks after a send was passed on, the tool reports that the message may already have been sent. Reconnecting only happens before a call is passed on.
+- `line_get_media` saves to, and `line_send_media` reads from, the Mac that runs the bridge.
+
+It needs Python 3.11 or later and nothing else. Options go before `ssh`.
+
 ## MCP tools
 
 | Tool | What it does |
@@ -97,7 +113,9 @@ Reading through the bridge does not send read receipts to LINE.
 | `scripts/launchd.sh` | `install [synapse\|bridge\|all]`, `uninstall`, `restart`, `status` |
 | `scripts/login.py` | Interactive LINE login |
 | `scripts/verify.py` | Health and security checks |
+| `scripts/dump_tools.py` | Regenerates `mcp/line_tools.json` after a tool in `line_mcp.py` changes |
 | `mcp/line_mcp.py`, `mcp/line_cli.py` | MCP server and CLI |
+| `mcp/line_lazy.py`, `mcp/line_tools.json` | On-demand connection to a bridge on another Mac, and the tool list it shows |
 | `patches/` | Patches applied on top of the pinned upstream commit |
 | `tests/` | Unit tests |
 | `upstream/` | Upstream bridge checkout (gitignored) |
